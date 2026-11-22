@@ -1,14 +1,14 @@
-# The lol-predictor-demo repo's GitHub Actions workflow builds and pushes the image on
+# The lol-predictor-demo repo's GitHub Actions workflow builds and pushes both images on
 # every push to main, but it has no GitOps write-back (its GitHub App has no access to
-# this repo, by design -- see that repo's deploy.yml). Update image.tag below by hand
-# after a push: the workflow's job summary prints the exact "sha-..." tag to use.
-image:
-  repository: ghcr.io/pssttt/lol-predictor-demo
-  tag: "sha-0538e5169fec586e15bfe571d84c5ccf7cd5e829"
-app:
-  port: 7860
-  # Stateless prediction endpoint -- no shared state between requests, so more than one
-  # replica would be safe. Stays at 1 because this is a low-traffic class demo.
+# this repo, by design -- see that repo's deploy.yml). Update the two image tags below by
+# hand after a push: the workflow's job summary prints the exact "backend-sha-..." and
+# "frontend-sha-..." tags to use. Both live in the same public GHCR package.
+backend:
+  image:
+    repository: ghcr.io/pssttt/lol-predictor-demo
+    tag: "backend-sha-8620d083135e58f0e6cfbdf8c70b9a82f16fee91"
+  port: 8000
+  # FastAPI + CatBoost model, loaded once at startup. Stateless.
   replicas: 1
   resources:
     requests:
@@ -16,5 +16,18 @@ app:
       memory: 256Mi
     limits:
       memory: 768Mi
+frontend:
+  image:
+    repository: ghcr.io/pssttt/lol-predictor-demo
+    tag: "frontend-sha-8620d083135e58f0e6cfbdf8c70b9a82f16fee91"
+  port: 3000
+  # Next.js standalone server; proxies /api/predict to the backend Service.
+  replicas: 1
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      memory: 256Mi
 ingress:
   host: lol.psstee.me

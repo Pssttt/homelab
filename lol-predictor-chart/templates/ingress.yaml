@@ -15,4 +15,4 @@ spec:
               service:
                 name: lol-predictor
                 port:
-                  number: {{ .Values.app.port }}
+                  number: {{ .Values.frontend.port }}

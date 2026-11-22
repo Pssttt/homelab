@@ -1,9 +1,11 @@
+# Frontend (Next.js). Keeps the original `lol-predictor` name so the Service and Ingress
+# names are unchanged from the Gradio version.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: lol-predictor
 spec:
-  replicas: {{ .Values.app.replicas }}
+  replicas: {{ .Values.frontend.replicas }}
   strategy:
     # Recreate rather than RollingUpdate: no persistent state to protect, just keeps
     # deploys simple and matches the other single-replica demo apps in this repo.
@@ -28,11 +30,14 @@ spec:
           type: RuntimeDefault
       containers:
         - name: app
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          image: "{{ .Values.frontend.image.repository }}:{{ .Values.frontend.image.tag }}"
+          env:
+            - name: BACKEND_URL
+              value: "http://lol-predictor-backend:{{ .Values.backend.port }}"
           ports:
             - name: http
-              containerPort: {{ .Values.app.port }}
-          {{- with .Values.app.resources }}
+              containerPort: {{ .Values.frontend.port }}
+          {{- with .Values.frontend.resources }}
           resources:
             {{- toYaml . | nindent 12 }}
           {{- end }}
@@ -40,8 +45,8 @@ spec:
             allowPrivilegeEscalation: false
             capabilities:
               drop: ["ALL"]
-            # Not readOnlyRootFilesystem: Gradio writes temp files (uploads, cache) under
-            # its working directory at runtime.
+            # Not readOnlyRootFilesystem: the Next.js server writes its cache under
+            # .next/cache at runtime.
           readinessProbe:
             httpGet:
               path: /
