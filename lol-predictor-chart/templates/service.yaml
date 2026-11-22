@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: lol-predictor
+  labels:
+    app: lol-predictor
+spec:
+  selector:
+    app: lol-predictor
+  ports:
+    - name: http
+      port: {{ .Values.app.port }}
+      targetPort: http

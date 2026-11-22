@@ -1,0 +1,20 @@
+# The lol-predictor-demo repo's GitHub Actions workflow builds and pushes the image on
+# every push to main, but it has no GitOps write-back (its GitHub App has no access to
+# this repo, by design -- see that repo's deploy.yml). Update image.tag below by hand
+# after a push: the workflow's job summary prints the exact "sha-..." tag to use.
+image:
+  repository: ghcr.io/pssttt/lol-predictor-demo
+  tag: "sha-0538e5169fec586e15bfe571d84c5ccf7cd5e829"
+app:
+  port: 7860
+  # Stateless prediction endpoint -- no shared state between requests, so more than one
+  # replica would be safe. Stays at 1 because this is a low-traffic class demo.
+  replicas: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+    limits:
+      memory: 768Mi
+ingress:
+  host: lol.psstee.me

@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lol-predictor
+spec:
+  replicas: {{ .Values.app.replicas }}
+  strategy:
+    # Recreate rather than RollingUpdate: no persistent state to protect, just keeps
+    # deploys simple and matches the other single-replica demo apps in this repo.
+    type: Recreate
+  selector:
+    matchLabels:
+      app: lol-predictor
+  template:
+    metadata:
+      labels:
+        app: lol-predictor
+    spec:
+      terminationGracePeriodSeconds: 30
+      # No imagePullSecrets: the GHCR package is public, matching portfolio and doohickey.
+      # The source repo stays private; GHCR package visibility is a separate setting.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          ports:
+            - name: http
+              containerPort: {{ .Values.app.port }}
+          {{- with .Values.app.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            # Not readOnlyRootFilesystem: Gradio writes temp files (uploads, cache) under
+            # its working directory at runtime.
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 3
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5
