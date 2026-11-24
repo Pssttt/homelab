@@ -6,7 +6,7 @@
 backend:
   image:
     repository: ghcr.io/pssttt/lol-predictor-demo
-    tag: "backend-sha-a035a349a521b864f0e0becd2db0044d1788ae6b"
+    tag: "backend-sha-0e2622364ae443f62ea01bea8e6efe566383defb"
   port: 8000
   # FastAPI + CatBoost model, loaded once at startup. Stateless.
   replicas: 1
@@ -19,7 +19,7 @@ backend:
 frontend:
   image:
     repository: ghcr.io/pssttt/lol-predictor-demo
-    tag: "frontend-sha-a035a349a521b864f0e0becd2db0044d1788ae6b"
+    tag: "frontend-sha-0e2622364ae443f62ea01bea8e6efe566383defb"
   port: 3000
   # Next.js standalone server; proxies /api/predict to the backend Service.
   replicas: 1
