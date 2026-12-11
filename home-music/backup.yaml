@@ -1,0 +1,113 @@
+# Nightly backup of Home Music's data (not the music): library.db (profiles, playlists, likes, plays,
+# app keys, who added which song, suggestions), config.json and uploaded lyrics. A few hundred KB a night.
+# The music itself stays only on the node (/srv/home-music/music); it's too big to copy every night.
+#
+#   1. snapshot: a consistent copy of the live SQLite database (VACUUM INTO is safe while the app runs),
+#      checked with PRAGMA integrity_check, into a dated folder.
+#   2. upload:   rclone copies it to the Garage bucket home-music-backup (key in sealed-secret: that key can
+#      use this bucket only) and deletes snapshots older than 30 days.
+#
+# Restore: stop the app (scale to 0), copy library.db from a snapshot over /data/library.db (and delete
+# library.db-wal / -shm), scale back to 1.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: home-music-backup
+spec:
+  schedule: "30 3 * * *" # 03:30 UTC (10:30 in Bangkok)
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 900
+      template:
+        metadata:
+          labels:
+            app: home-music-backup
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsUser: 1001
+            runAsGroup: 1001
+            fsGroup: 1001
+          initContainers:
+            - name: snapshot
+              image: node:22-alpine
+              command:
+                - sh
+                - -ec
+                - |
+                  D=$(date -u +%Y-%m-%dT%H%MZ)
+                  mkdir -p /backup/$D
+                  node -e '
+                    const { DatabaseSync } = require("node:sqlite");
+                    const out = process.argv[1];
+                    const live = new DatabaseSync("/data/library.db", { readOnly: true });
+                    live.exec(`VACUUM INTO '"'"'${out}'"'"'`);
+                    const copy = new DatabaseSync(out, { readOnly: true });
+                    const ok = copy.prepare("PRAGMA integrity_check").get();
+                    if (Object.values(ok)[0] !== "ok") { console.error("integrity check failed", ok); process.exit(1); }
+                    const n = copy.prepare("SELECT (SELECT COUNT(*) FROM profiles) p, (SELECT COUNT(*) FROM playlists) pl, (SELECT COUNT(*) FROM tracks) t, (SELECT COUNT(*) FROM likes) l").get();
+                    console.log(`snapshot ok: ${n.p} profiles, ${n.pl} playlists, ${n.t} songs, ${n.l} likes`);
+                  ' "/backup/$D/library.db"
+                  cp /data/config.json /backup/$D/
+                  if [ -d /data/uploaded-lyrics ]; then tar -czf /backup/$D/uploaded-lyrics.tgz -C /data uploaded-lyrics; fi
+                  ls -la /backup/$D
+              volumeMounts:
+                - name: data
+                  mountPath: /data
+                  readOnly: true
+                - name: backup
+                  mountPath: /backup
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 64Mi
+                limits:
+                  memory: 256Mi
+          containers:
+            - name: upload
+              image: rclone/rclone:1.71.0
+              command:
+                - sh
+                - -ec
+                - |
+                  rclone copy /backup garage:home-music-backup/snapshots --s3-no-check-bucket -v
+                  rclone delete garage:home-music-backup/snapshots --min-age 30d -v
+                  rclone rmdirs garage:home-music-backup/snapshots --leave-root
+                  echo "snapshots kept:"; rclone lsf garage:home-music-backup/snapshots --dirs-only
+              env:
+                - name: RCLONE_CONFIG_GARAGE_TYPE
+                  value: s3
+                - name: RCLONE_CONFIG_GARAGE_PROVIDER
+                  value: Other
+                - name: RCLONE_CONFIG_GARAGE_ENDPOINT
+                  value: http://garage.garage.svc.cluster.local:3900
+                - name: RCLONE_CONFIG_GARAGE_REGION
+                  value: garage
+                - name: RCLONE_CONFIG_GARAGE_FORCE_PATH_STYLE
+                  value: "true"
+                - name: RCLONE_CONFIG_DIR
+                  value: /tmp
+              envFrom:
+                - secretRef:
+                    name: home-music-backup-s3
+              volumeMounts:
+                - name: backup
+                  mountPath: /backup
+                  readOnly: true
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  memory: 128Mi
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: home-music-data
+            - name: backup
+              emptyDir: {}
