@@ -1,0 +1,11 @@
+# library.db (profiles, playlists, likes, play history), config.json, cover cache, uploaded lyrics.
+# The database is the data worth keeping: there is no backup job yet.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: home-music-data
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 2Gi

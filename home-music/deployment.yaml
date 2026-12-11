@@ -1,0 +1,69 @@
+# Home Music (github.com/Pssttt/home-music). One replica: SQLite in /data, background scans.
+#
+# The music library is a host folder, /srv/home-music/music, so it can be filled with plain
+# rsync from a laptop (rsync -avP ~/Music/ oracle:/srv/home-music/music/). It is owned by the
+# node's ubuntu user (uid 1001), which the container runs as, so uploads from the web app land
+# there too. Songs are streamed as stored: no transcoding, FLAC stays FLAC.
+#
+# Access: the whole hostname is behind Cloudflare Access (homelab-private terraform/cloudflare/access.tf).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: home-music
+  labels:
+    app: home-music
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: home-music
+  template:
+    metadata:
+      labels:
+        app: home-music
+    spec:
+      securityContext:
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+      containers:
+        - name: web
+          image: ghcr.io/pssttt/home-music:sha-80dfb0855de0f3ec00a046fb2d5aedfdd8c03adf
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: TZ
+              value: Asia/Bangkok
+          ports:
+            - containerPort: 8080
+              name: http
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: music
+              mountPath: /music
+          readinessProbe:
+            httpGet:
+              path: /api/info
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /api/info
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 192Mi
+            limits:
+              memory: 1Gi
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: home-music-data
+        - name: music
+          hostPath:
+            path: /srv/home-music/music
+            type: Directory

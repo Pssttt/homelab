@@ -1,0 +1,43 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: home-music
+spec:
+  selector:
+    app: home-music
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+# Cloudflare terminates TLS and Traefik rewrites X-Forwarded-Proto to http. Home Music marks its
+# login cookie Secure only when it sees https, and this host is only reachable through the tunnel.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: forwarded-https
+spec:
+  headers:
+    customRequestHeaders:
+      X-Forwarded-Proto: https
+---
+# No tls block: Cloudflare terminates TLS and the tunnel forwards to Traefik over plain HTTP.
+# The tunnel entry and DNS record live in homelab-private.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: home-music
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: home-music-forwarded-https@kubernetescrd
+spec:
+  rules:
+    - host: music.psstee.me
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: home-music
+                port:
+                  number: 80
