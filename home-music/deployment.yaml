@@ -30,11 +30,17 @@ spec:
         fsGroup: 1001
       containers:
         - name: web
-          image: ghcr.io/pssttt/home-music:sha-cafcbe3a5486684f25def5a41f2144334ad8a186
+          image: ghcr.io/pssttt/home-music:sha-464723e61fecf7ac3f2a23ead1e209be84160417
           imagePullPolicy: IfNotPresent
           env:
             - name: TZ
               value: Asia/Bangkok
+          # AcoustID keys for recognising songs by their sound (sealed-secret.yaml). Optional: without them,
+          # suggestions use MusicBrainz text search only.
+          envFrom:
+            - secretRef:
+                name: home-music-acoustid
+                optional: true
           ports:
             - containerPort: 8080
               name: http
