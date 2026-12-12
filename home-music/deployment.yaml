@@ -30,7 +30,7 @@ spec:
         fsGroup: 1001
       containers:
         - name: web
-          image: ghcr.io/pssttt/home-music:sha-8f2afac5dc361f778479bf8e7167deb3003a297c
+          image: ghcr.io/pssttt/home-music:sha-a949337bbf806468896d3493c21e1e92ad6fd06c
           imagePullPolicy: IfNotPresent
           env:
             - name: TZ
