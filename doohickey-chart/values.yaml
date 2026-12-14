@@ -1,7 +1,7 @@
 # The image tag is written by CI (.github/workflows/deploy.yml in the
 # doohickey repo) on every push to main. Do not edit by hand.
 image:
-  repository: ghcr.io/pssttt/doohickey
+  repository: ghcr.io/pssttt/doohickey-private
   tag: "sha-a8c18dafa706d2d64ef085a992088bcf7f137782"
 app:
   port: 8080

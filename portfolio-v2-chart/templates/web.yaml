@@ -20,6 +20,8 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: portfolio-v2-data
+      imagePullSecrets:
+        - name: homelab-ghcr
       containers:
         - name: web
           image: "{{ .Values.image.web.repository }}:{{ .Values.image.web.tag }}"

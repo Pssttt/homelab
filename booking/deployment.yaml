@@ -18,9 +18,11 @@ spec:
       labels:
         app: booking
     spec:
+      imagePullSecrets:
+        - name: homelab-ghcr
       containers:
         - name: web
-          image: ghcr.io/pssttt/court-booking:sha-0e3e85432f9f5139a1083ea1cb3e5d592b98bcd8
+          image: ghcr.io/pssttt/court-booking-private:sha-0e3e85432f9f5139a1083ea1cb3e5d592b98bcd8
           imagePullPolicy: IfNotPresent
           envFrom:
             - secretRef:

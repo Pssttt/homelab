@@ -19,7 +19,6 @@ spec:
         app: lol-predictor
     spec:
       terminationGracePeriodSeconds: 30
-      # No imagePullSecrets: the GHCR package is public, matching portfolio and doohickey.
       # The source repo stays private; GHCR package visibility is a separate setting.
       securityContext:
         runAsNonRoot: true
@@ -28,6 +27,8 @@ spec:
         fsGroup: 65532
         seccompProfile:
           type: RuntimeDefault
+      imagePullSecrets:
+        - name: homelab-ghcr
       containers:
         - name: app
           image: "{{ .Values.frontend.image.repository }}:{{ .Values.frontend.image.tag }}"

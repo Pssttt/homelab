@@ -2,7 +2,7 @@
 # portfolio-v2 repo) on every push to main. Do not edit by hand.
 image:
   web:
-    repository: ghcr.io/pssttt/portfolio-v2
+    repository: ghcr.io/pssttt/portfolio-v2-oracle
     tag: "sha-de843dbca00248e2cb161a99fb1f305bbc6f6fb7"
 web:
   port: 3000

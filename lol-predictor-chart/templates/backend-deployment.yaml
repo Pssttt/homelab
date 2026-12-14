@@ -24,6 +24,8 @@ spec:
         fsGroup: 65532
         seccompProfile:
           type: RuntimeDefault
+      imagePullSecrets:
+        - name: homelab-ghcr
       containers:
         - name: app
           image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"

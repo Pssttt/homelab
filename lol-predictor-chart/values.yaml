@@ -2,10 +2,10 @@
 # every push to main, but it has no GitOps write-back (its GitHub App has no access to
 # this repo, by design -- see that repo's deploy.yml). Update the two image tags below by
 # hand after a push: the workflow's job summary prints the exact "backend-sha-..." and
-# "frontend-sha-..." tags to use. Both live in the same public GHCR package.
+# "frontend-sha-..." tags to use. Both live in the same private GHCR package.
 backend:
   image:
-    repository: ghcr.io/pssttt/lol-predictor-demo
+    repository: ghcr.io/pssttt/lol-predictor-demo-private
     tag: "backend-sha-0e2622364ae443f62ea01bea8e6efe566383defb"
   port: 8000
   # FastAPI + CatBoost model, loaded once at startup. Stateless.
@@ -18,7 +18,7 @@ backend:
       memory: 768Mi
 frontend:
   image:
-    repository: ghcr.io/pssttt/lol-predictor-demo
+    repository: ghcr.io/pssttt/lol-predictor-demo-private
     tag: "frontend-sha-0e2622364ae443f62ea01bea8e6efe566383defb"
   port: 3000
   # Next.js standalone server; proxies /api/predict to the backend Service.
