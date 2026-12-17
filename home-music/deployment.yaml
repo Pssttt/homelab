@@ -15,7 +15,12 @@ metadata:
 spec:
   replicas: 1
   strategy:
-    type: Recreate
+    # Requires the coordinated container entrypoint and a shared node-local /data.
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  minReadySeconds: 5
   selector:
     matchLabels:
       app: home-music
@@ -24,6 +29,7 @@ spec:
       labels:
         app: home-music
     spec:
+      terminationGracePeriodSeconds: 120
       securityContext:
         runAsUser: 1001
         runAsGroup: 1001
@@ -51,11 +57,18 @@ spec:
               mountPath: /data
             - name: music
               mountPath: /music
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "5"] # Let Traefik remove the terminating endpoint.
           readinessProbe:
+            periodSeconds: 2
+            timeoutSeconds: 3
             httpGet:
               path: /api/info
               port: http
           livenessProbe:
+            timeoutSeconds: 5
             httpGet:
               path: /api/info
               port: http
