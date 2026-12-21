@@ -38,7 +38,7 @@ spec:
         - name: homelab-ghcr
       containers:
         - name: web
-          image: ghcr.io/pssttt/home-music-private:sha-e6522b2e351cd9663ef5747b20ab709d06cbd7c9@sha256:1d80ec05002c0390cf58784d2270ce29b66efc65b7686b3deeba157906d1002e
+          image: ghcr.io/pssttt/home-music-private:sha-dd552932908336946bf7f9dbecc4c675a88aba9b@sha256:a61cd39eab78379e5682850ec3d7c3b11cad9ec5d2ebf7e5c2ec53043bb1aeb5
           imagePullPolicy: IfNotPresent
           env:
             - name: TZ
