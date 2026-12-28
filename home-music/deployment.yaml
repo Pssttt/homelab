@@ -45,7 +45,7 @@ spec:
           command:
             - sh
             - -c
-            - mkdir -p /shared/android && cp /app/public/android/app.apk /app/public/android/version.json /shared/android/ && chmod 0644 /shared/android/app.apk /shared/android/version.json
+            - cp /app/public/android/app.apk /app/public/android/version.json /shared/ && chmod 0644 /shared/app.apk /shared/version.json
           volumeMounts:
             - name: android-apk
               mountPath: /shared
