@@ -36,6 +36,19 @@ spec:
         fsGroup: 1001
       imagePullSecrets:
         - name: homelab-ghcr
+      # The Android APK is built and published independently of the backend image. Copy its two
+      # static files into a shared emptyDir so the web container can serve /rest/app/app.apk.
+      initContainers:
+        - name: android-apk
+          image: ghcr.io/pssttt/home-music-android:sha-79b6236a4a84616cfb7accdce75f681f9836e18d
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - mkdir -p /shared/android && cp /app/public/android/app.apk /app/public/android/version.json /shared/android/ && chmod 0644 /shared/android/app.apk /shared/android/version.json
+          volumeMounts:
+            - name: android-apk
+              mountPath: /shared
       containers:
         - name: web
           image: ghcr.io/pssttt/home-music-private:sha-d9479cff3e8c79fd2b04b6828cd10f4ffc181b09@sha256:455fc0f03be651f5950d05f6fb80f9075056e9bfe822ffd71176acf3ccbe16e0
@@ -43,6 +56,8 @@ spec:
           env:
             - name: HOME_MUSIC_INVITE_ONLY
               value: "1"
+            - name: HOME_MUSIC_ANDROID_DIR
+              value: /android
             - name: TZ
               value: Asia/Bangkok
           # AcoustID keys for recognising songs by their sound (sealed-secret.yaml). Optional: without them,
@@ -59,6 +74,9 @@ spec:
               mountPath: /data
             - name: music
               mountPath: /music
+            - name: android-apk
+              mountPath: /android
+              readOnly: true
           lifecycle:
             preStop:
               exec:
@@ -90,3 +108,5 @@ spec:
           hostPath:
             path: /srv/home-music/music
             type: Directory
+        - name: android-apk
+          emptyDir: {}
