@@ -51,7 +51,7 @@ spec:
               mountPath: /shared
       containers:
         - name: web
-          image: ghcr.io/pssttt/home-music-private:sha-679560cb1feea4afdfd6785152096c2401c704da@sha256:b9b9fc7404f077d0779b9f9302aa0e768b0924c872d6f174a7c34d33eeab5440
+          image: ghcr.io/pssttt/home-music-private:sha-6d5f33d3e1ac9f80bed64b42ee755f025727c16a@sha256:0d3806e39475caf212516ccee72e5202e21081de83f43d88f4efda8c3c019995
           imagePullPolicy: IfNotPresent
           env:
             - name: HOME_MUSIC_INVITE_ONLY
