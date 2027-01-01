@@ -40,7 +40,7 @@ spec:
       # static files into a shared emptyDir so the web container can serve /rest/app/app.apk.
       initContainers:
         - name: android-apk
-          image: ghcr.io/pssttt/home-music-android:sha-a5ae19c4dc961337ab7782e09dfdb2e0c020d682@sha256:903a0809126a93478feac52e426ff42d58c37667fe611b63d0e966d66bef4902
+          image: ghcr.io/pssttt/home-music-android:sha-efd88be968e968e3740b4cf4c4d96f56976081e7@sha256:80ed578a339e98cc9c22280b50c128c8f7a68d71231e1e69dd0ee7a0f6ce6d7f
           imagePullPolicy: IfNotPresent
           command:
             - sh
